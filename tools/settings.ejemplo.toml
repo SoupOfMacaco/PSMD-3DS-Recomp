@@ -1,7 +1,7 @@
 language = "spanish"
 renderer = "vulkan"
 hardware_rasterizer = true
-resolution = 5
+resolution = 4
 texture_packs = true
 frame_interpolation = true
 recompiled = true

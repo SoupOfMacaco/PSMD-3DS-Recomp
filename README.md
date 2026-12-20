@@ -15,8 +15,8 @@ copia, volcada y descifrada en tu consola.
 | 1. Recompilar el ejecutable y arrancar registrando llamadas al sistema y servicios | Hecho. 53 237 funciones, 93,8 % del código cubierto; al ejecutar, solo el 0,02–0,06 % de las instrucciones pasa por el intérprete. |
 | 2. Imagen correcta | Hecho hasta donde se ha probado: intro, cuestionario, elección de Pokémon, cinemática inicial y primera mazmorra se ven bien y en español. |
 | 3. Jugable de principio a fin, guardar y cargar | **En pruebas.** Jugado con entradas guionizadas hasta la planta 2 de la primera mazmorra. Guardar/cargar partida sin probar. Sonido sin escuchar (las pruebas son sin ventana). |
-| 4. Pantalla completa y más resolución | `jugar.cmd` abre en pantalla completa con el 3D a 5×. La pantalla superior ocupa toda la altura (1800×1080 en un monitor 1080p) con la inferior pequeña en la esquina superior derecha. Marcos, retratos y HUD se amplían con xBRZ, y el texto con interpolación bicúbica y bordes afilados (nítido, con la tipografía original). Comprobado en capturas sin ventana. |
-| 5. 60 fps, nombre e icono propios, tecla de velocidad ×2 | 60 fps hecho por interpolación: el juego dibuja a 30 fps y el runtime genera el fotograma intermedio moviendo la geometría (activado en `jugar.cmd`; comprobado en capturas sin ventana, la lógica del juego no se acelera). Nombre, icono y tecla ×2 pendientes. |
+| 4. Pantalla completa y más resolución | `jugar.cmd` abre en pantalla completa. La pantalla superior se muestra a un múltiplo exacto de la consola (4× = 1600×960 en un monitor 1080p) y el 3D se dibuja a esa misma resolución, píxel a píxel; la inferior ocupa el ancho restante a su lado. Texto ampliado con bordes afilados; marcos, retratos y HUD con xBRZ. **Límite:** las imágenes 2D del juego (logo, retratos, fondos) son de 240p y ampliadas no llegan a ser HD de verdad; haría falta un paquete de texturas reescaladas. |
+| 5. 60 fps, nombre e icono propios, tecla de velocidad ×2 | Hecho. 60 fps por interpolación (el juego dibuja a 30 y el runtime genera el fotograma intermedio; medido en ventana: 60 mostrados por segundo). El programa se llama `MundoMegamisterioso.exe`, con título de ventana e icono propios. Mantener Tab acelera a ×2. |
 
 Arreglado: el Pokémon quedaba tapado por las escaleras al pisarlas (la 3DS aplica los factores de mezcla también en las ecuaciones mínimo/máximo; el runtime no).
 
@@ -58,6 +58,7 @@ git clone https://github.com/fearkov/3dsrecomp upstream/3dsrecomp
 git clone -b psmd https://github.com/SoupOfMacaco/zakuro upstream/zakuro
 cargo build --release --manifest-path upstream/3dsrecomp/Cargo.toml
 upstream/3dsrecomp/target/release/3dsrecomp port <volcado.3ds> port --name psmd --zakuro upstream/zakuro
+cp -r app/* port/        # nombre, icono y título propios (sustituye el proyecto generado)
 cargo build --release --manifest-path port/Cargo.toml
 ```
 
@@ -74,7 +75,7 @@ jugar.cmd <ruta\al\volcado.3ds>
 
 Teclas: X = A, Z = B, S = X, A = Y, Q = L, W = R, Intro = START, flechas =
 cruceta. F9 cambia la disposición de pantallas, F11 pantalla completa, Esc el
-menú, F5/F8 guardar y cargar estado. Los ajustes están en
+menú, Tab (mantenido) velocidad ×2, F5/F8 guardar y cargar estado. Los ajustes están en
 `config/zakuro/settings.toml` y la partida en `partida/`.
 
 ## Herramientas de prueba

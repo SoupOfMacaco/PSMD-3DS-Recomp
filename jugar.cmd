@@ -2,7 +2,7 @@
 rem Pokemon Mundo Megamisterioso - port nativo. Uso: jugar.cmd [ruta\al\volcado.3ds]
 rem Pantalla completa a la resolucion del monitor, 3D dibujado a 5x (2000x1200),
 rem textos en espanol. F9 cambia la disposicion de pantallas, F11 pantalla completa,
-rem Esc abre el menu. Teclas: X=A, Z=B, S=X, A=Y, Q=L, W=R, Intro=START, flechas.
+rem Esc abre el menu. Manten Tab para ir a velocidad x2. Teclas: X=A, Z=B, S=X, A=Y, Q=L, W=R, Intro=START, flechas.
 setlocal
 set "AQUI=%~dp0"
 set "ROM=%~1"
@@ -14,4 +14,4 @@ if not exist "%AQUI%config\zakuro\settings.toml" (
   copy /y "%AQUI%tools\settings.ejemplo.toml" "%AQUI%config\zakuro\settings.toml" >nul
 )
 set "APPDATA=%AQUI%config"
-start "" "%AQUI%port\target\release\psmd.exe" "%ROM%" --fullscreen --data "%AQUI%partida"
+start "" "%AQUI%port\target\release\MundoMegamisterioso.exe" "%ROM%" --fullscreen --fast-forward 2 --data "%AQUI%partida"

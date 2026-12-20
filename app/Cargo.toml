@@ -1,0 +1,18 @@
+# Pokémon Mundo Megamisterioso, recompilado por 3dsrecomp port.
+# Sustituye al Cargo.toml que genera `3dsrecomp port`: nombre e icono propios.
+
+[package]
+name = "mundo-megamisterioso"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "MundoMegamisterioso"
+path = "src/main.rs"
+
+[dependencies]
+zakuro = { path = "../upstream/zakuro/crates/zakuro" }
+
+# un proyecto propio, esté en la carpeta que esté
+[workspace]
