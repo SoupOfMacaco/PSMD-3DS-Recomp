@@ -62,6 +62,8 @@ def main():
     ap.add_argument("rom")
     ap.add_argument("--datos", nargs="*", default=[str(ROOT / "partida")])
     ap.add_argument("--archivo", default="pokemon_graphic.bin")
+    ap.add_argument("--modelo", default="realesrgan-x4plus-anime",
+                    help="realesrgan-x4plus para suelos y escenarios: no les alisa el dibujo")
     a = ap.parse_args()
     if not DUMP_RAW.exists():
         sys.exit("falta %s: cargo build --release -p zakuro-gpu --example dump_raw" % DUMP_RAW)
@@ -91,12 +93,12 @@ def main():
     print("texturas distintas: %d en %d ficheros" % (len(seen), count))
     env = dict(os.environ, ZAKURO_DUMP_TEXTURES=str(volcado))
     for (f, w, h), lista in sorted(grupos.items()):
-        blob = out / "grupo.raw"
+        blob = out / ("grupo-%s.raw" % Path(a.archivo).stem)
         blob.write_bytes(b"".join(lista))
         subprocess.run([str(DUMP_RAW), str(blob), str(f), str(w), str(h)], env=env, check=True, stdout=subprocess.DEVNULL)
         blob.unlink()
     return subprocess.run([sys.executable, str(ROOT / "tools/hd_pack.py"), "--volcado", str(volcado),
-                           "--datos", *a.datos, "--modelos"]).returncode
+                           "--datos", *a.datos, "--modelos", "--modelo", a.modelo]).returncode
 
 
 if __name__ == "__main__":
