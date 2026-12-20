@@ -16,7 +16,7 @@ copia, volcada y descifrada en tu consola.
 | 2. Imagen correcta | Hecho hasta donde se ha probado: intro, cuestionario, elección de Pokémon, cinemática inicial y primera mazmorra se ven bien y en español. |
 | 3. Jugable de principio a fin, guardar y cargar | **En pruebas.** Jugado con entradas guionizadas hasta la planta 2 de la primera mazmorra. Guardar/cargar partida sin probar. Sonido sin escuchar (las pruebas son sin ventana). |
 | 4. Pantalla completa y más resolución | `jugar.cmd` abre en pantalla completa con el 3D a 5×. La pantalla superior ocupa toda la altura (1800×1080 en un monitor 1080p) con la inferior pequeña en la esquina superior derecha. Marcos, retratos y HUD se amplían con xBRZ, y el texto con interpolación bicúbica y bordes afilados (nítido, con la tipografía original). Comprobado en capturas sin ventana. |
-| 5. 60 fps, nombre e icono propios, tecla de velocidad ×2 | Pendiente (el runtime ya trae avance rápido e interpolación de fotogramas; falta probarlos). |
+| 5. 60 fps, nombre e icono propios, tecla de velocidad ×2 | 60 fps hecho por interpolación: el juego dibuja a 30 fps y el runtime genera el fotograma intermedio moviendo la geometría (activado en `jugar.cmd`; comprobado en capturas sin ventana, la lógica del juego no se acelera). Nombre, icono y tecla ×2 pendientes. |
 
 Arreglado: el Pokémon quedaba tapado por las escaleras al pisarlas (la 3DS aplica los factores de mezcla también en las ecuaciones mínimo/máximo; el runtime no).
 
