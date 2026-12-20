@@ -79,8 +79,9 @@ def main():
     env.update({
         "TMP": str(tmp), "TEMP": str(tmp),
         "ZAKURO_DATA": str(ROOT / "data"),
-        "ZAKURO_RASTERIZER": "hardware",
+        "ZAKURO_RASTERIZER": os.environ.get("PSMD_RASTER", "hardware"),
         "ZAKURO_LANGUAGE": "5",
+        "ZAKURO_RESOLUTION": os.environ.get("PSMD_RES", "1"),
         "ZAKURO_CLOCK": "1766188800",
         "ZAKURO_SAVE_AT": "%d:%s" % (end - 1, PLAY / (a.out + ".state")),
     })

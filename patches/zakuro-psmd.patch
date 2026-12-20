@@ -1,0 +1,171 @@
+diff --git a/crates/zakuro-gpu/Cargo.toml b/crates/zakuro-gpu/Cargo.toml
+index bf437fc..89d462d 100644
+--- a/crates/zakuro-gpu/Cargo.toml
++++ b/crates/zakuro-gpu/Cargo.toml
+@@ -24,6 +24,8 @@ raw-window-handle = "0.6"
+ png = "0.18.1"
+ serde_json = "1"
+ cityhasher = "0.1"
++# PSMD-port: scales small 2D textures up (GPL-3.0-only)
++xbrz-rs = "0.1"
+ 
+ glow = { version = "0.16", optional = true }
+ ash = { version = "0.38", optional = true, default-features = false, features = ["loaded", "std"] }
+diff --git a/crates/zakuro-gpu/src/backend/mod.rs b/crates/zakuro-gpu/src/backend/mod.rs
+index b60cb43..b751886 100644
+--- a/crates/zakuro-gpu/src/backend/mod.rs
++++ b/crates/zakuro-gpu/src/backend/mod.rs
+@@ -178,6 +178,23 @@ const LARGE_TOP_BOTTOM: (u32, u32) = (160, 120);
+ /// rotating and centering them, scaled by a whole number when integer asks and the window has room
+ /// a screen that doesn't show has no place
+ pub fn layout(window_width: u32, window_height: u32, arrangement: ScreenLayout, orientation: ScreenOrientation, top_w: f32, integer: bool) -> (Option<Viewport>, Option<Viewport>) {
++    // PSMD-port: on a window wider than the top screen, the big top screen fills the window's height
++    // and the small bottom one sits over its upper right corner, instead of both shrinking to fit side by side
++    if arrangement == ScreenLayout::LargeTop && orientation == ScreenOrientation::North && !integer {
++        let scale = (window_width as f32 / top_w).min(window_height as f32 / 240.0);
++        let (width, height) = (top_w * scale, 240.0 * scale);
++        let small = scale * 0.3;
++        let (small_width, small_height) = (320.0 * small, 240.0 * small);
++        let spare = window_width as f32 - width;
++        // with room beside it the two sit side by side, otherwise the small one overlaps the corner
++        let beside = spare >= small_width;
++        let x = if beside { (spare - small_width) / 2.0 } else { 0.0 };
++        let y = (window_height as f32 - height) / 2.0;
++        let top = Viewport { x, y, width, height };
++        let bottom_x = if beside { x + width } else { window_width as f32 - small_width };
++        let bottom = Viewport { x: bottom_x, y, width: small_width, height: small_height };
++        return (Some(top), Some(bottom));
++    }
+     let (layout_width, layout_height) = arrangement.size_f(top_w);
+     let (total_width, total_height) = if matches!(orientation, ScreenOrientation::East | ScreenOrientation::West) {
+         (layout_height, layout_width)
+diff --git a/crates/zakuro-gpu/src/blend.rs b/crates/zakuro-gpu/src/blend.rs
+index d67a80d..c2eddc6 100644
+--- a/crates/zakuro-gpu/src/blend.rs
++++ b/crates/zakuro-gpu/src/blend.rs
+@@ -33,9 +33,10 @@ impl Equation {
+             Equation::Add => s + d,
+             Equation::Subtract => s - d,
+             Equation::ReverseSubtract => d - s,
+-            // min and max ignore the factors, like in OpenGL
+-            Equation::Min => source.min(dest),
+-            Equation::Max => source.max(dest),
++            // PSMD-port: unlike OpenGL the PICA200 weighs both sides by their factors for min and max too,
++            // Super Mystery Dungeon fades the stairs under a Pokemon w/ max and a constant alpha
++            Equation::Min => s.min(d),
++            Equation::Max => s.max(d),
+         }
+         .clamp(0.0, 1.0)
+     }
+diff --git a/crates/zakuro-gpu/src/raster.rs b/crates/zakuro-gpu/src/raster.rs
+index 97e2f48..f427496 100644
+--- a/crates/zakuro-gpu/src/raster.rs
++++ b/crates/zakuro-gpu/src/raster.rs
+@@ -3213,7 +3213,7 @@ fn rasterize<M: GpuMemory>(registers: &[u32], memory: &mut M, resources: &mut Re
+              target 0x{target_addr:08X} {target_width}x{target_height} {target_format:?}, \
+              texture={} first vertex clip={:?} screen(x,y,inv_w)={first_screen:?}, depth/color \
+              mask 0x{:08X}, color op 0x{:08X}, blend 0x{:08X}, depth map {:?}, tev0 {:08X?}, \
+-             tev1 {:08X?}, tev buffer 0x{:08X}",
++             tev1 {:08X?}, tev buffer 0x{:08X}, blend color 0x{:08X}, alpha test 0x{:08X}, tev2-5 {:08X?} {:08X?} {:08X?} {:08X?}",
+             stats.written,
+             stats.depth_failed,
+             stats.stencil_failed,
+@@ -3227,6 +3227,12 @@ fn rasterize<M: GpuMemory>(registers: &[u32], memory: &mut M, resources: &mut Re
+             &registers[0x0C0..0x0C5],
+             &registers[0x0C8..0x0CD],
+             registers[0x0E0],
++            registers[0x103],
++            registers[0x104],
++            &registers[0x0D0..0x0D5],
++            &registers[0x0D8..0x0DD],
++            &registers[0x0F0..0x0F5],
++            &registers[0x0F8..0x0FD],
+         );
+     }
+ 
+diff --git a/crates/zakuro-gpu/src/raster/hardware.rs b/crates/zakuro-gpu/src/raster/hardware.rs
+index 617c3c5..51ffbe2 100644
+--- a/crates/zakuro-gpu/src/raster/hardware.rs
++++ b/crates/zakuro-gpu/src/raster/hardware.rs
+@@ -1090,9 +1090,16 @@ fn blend_equation(config: u32) -> vk::ColorBlendEquationEXT {
+             vk::BlendOp::from_raw((raw & 7) as i32)
+         }
+     };
++    // PSMD-port: the PICA200 weighs both sides by their factors for min and max too, Vulkan's MIN and MAX don't.
++    // a max w/ factors is drawn as an add w/ them: the same whenever one side comes out zero, like a faded
++    // drawing over a cleared buffer (Super Mystery Dungeon's stairs under a Pokemon), and close otherwise
++    let weighed = |raw: u32, source: u32, dest: u32| {
++        let plain = source & 0xF == 1 && dest & 0xF == 1;
++        if raw & 7 == 4 && !plain { vk::BlendOp::ADD } else { equation(raw) }
++    };
+     vk::ColorBlendEquationEXT::default()
+-        .color_blend_op(equation(config))
+-        .alpha_blend_op(equation(config >> 8))
++        .color_blend_op(weighed(config, config >> 16, config >> 20))
++        .alpha_blend_op(weighed(config >> 8, config >> 24, config >> 28))
+         .src_color_blend_factor(factor(config >> 16))
+         .dst_color_blend_factor(factor(config >> 20))
+         .src_alpha_blend_factor(factor(config >> 24))
+@@ -2780,24 +2787,46 @@ impl Hardware {
+         }
+         self.mark(Work::Upload, false);
+         self.end_rendering();
++        // PSMD-port: drawing above the console's res, small one-size textures (text, portraits, the HUD) are
++        // scaled up w/ xBRZ first, so they don't show as blocks or blur next to the sharp 3D. PSMD_XBRZ=0 turns it off
++        let grow: u32 = if self.scale > 1
++            && bound.levels == 1
++            && bound.width >= 8
++            && bound.height >= 8
++            && bound.width * bound.height <= 512 * 512
++            && std::env::var("PSMD_XBRZ").map_or(true, |v| v != "0")
++        {
++            if self.scale >= 3 { 4 } else { 2 }
++        } else {
++            1
++        };
++        let grown: Option<Vec<u8>> = (grow > 1).then(|| {
++            let (bytes, _) = bound.texels.as_flattened().split_at((bound.width * bound.height * 4) as usize);
++            xbrz::scale_rgba(bytes, bound.width as usize, bound.height as usize, grow as usize)
++        });
+         let image = self.image_levels(
+-            bound.width,
+-            bound.height,
++            bound.width * grow,
++            bound.height * grow,
+             bound.levels,
+             COLOR_FORMAT,
+             vk::ImageUsageFlags::SAMPLED | vk::ImageUsageFlags::TRANSFER_DST | vk::ImageUsageFlags::TRANSFER_SRC,
+             vk::ImageAspectFlags::COLOR,
+         )?;
+-        let size = bound.texels.len() as u64 * 4;
++        let size = grown.as_ref().map_or(bound.texels.len() as u64 * 4, |bytes| bytes.len() as u64);
+         let offset = self.stage(size, 16)?;
+         let staging = self.ring(offset, size);
+-        for (out, texel) in staging.as_chunks_mut::<4>().0.iter_mut().zip(bound.texels.iter()) {
+-            *out = *texel;
++        match &grown {
++            Some(bytes) => staging[..bytes.len()].copy_from_slice(bytes),
++            None => {
++                for (out, texel) in staging.as_chunks_mut::<4>().0.iter_mut().zip(bound.texels.iter()) {
++                    *out = *texel;
++                }
++            }
+         }
+         // the sizes one after the other, each half the last
+         let regions: Vec<vk::BufferImageCopy> = (0..bound.levels)
+             .scan(offset, |start, level| {
+-                let (width, height) = (bound.width >> level, bound.height >> level);
++                let (width, height) = ((bound.width * grow) >> level, (bound.height * grow) >> level);
+                 let region = vk::BufferImageCopy::default()
+                     .buffer_offset(*start)
+                     .image_subresource(
+@@ -2946,7 +2975,8 @@ impl Hardware {
+         let filter = |linear: bool| if linear { vk::Filter::LINEAR } else { vk::Filter::NEAREST };
+         let between = if filtering.between { vk::SamplerMipmapMode::LINEAR } else { vk::SamplerMipmapMode::NEAREST };
+         let info = vk::SamplerCreateInfo::default()
+-            .mag_filter(filter(filtering.magnify))
++            // PSMD-port: above the console's res a magnified texture is blended, never blocks
++            .mag_filter(filter(filtering.magnify || self.scale > 1))
+             .min_filter(filter(filtering.minify))
+             .mipmap_mode(between)
+             .mip_lod_bias((filtering.bias as f32 / 256.0).clamp(-self.max_bias, self.max_bias))

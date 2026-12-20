@@ -15,8 +15,10 @@ copia, volcada y descifrada en tu consola.
 | 1. Recompilar el ejecutable y arrancar registrando llamadas al sistema y servicios | Hecho. 53 237 funciones, 93,8 % del código cubierto; al ejecutar, solo el 0,02–0,06 % de las instrucciones pasa por el intérprete. |
 | 2. Imagen correcta | Hecho hasta donde se ha probado: intro, cuestionario, elección de Pokémon, cinemática inicial y primera mazmorra se ven bien y en español. |
 | 3. Jugable de principio a fin, guardar y cargar | **En pruebas.** Jugado con entradas guionizadas hasta la planta 2 de la primera mazmorra. Guardar/cargar partida sin probar. Sonido sin escuchar (las pruebas son sin ventana). |
-| 4. Pantalla completa y más resolución | `jugar.cmd` abre en pantalla completa con el 3D a 5× (2000×1200). **Sin comprobar a ojo en ventana.** |
+| 4. Pantalla completa y más resolución | `jugar.cmd` abre en pantalla completa con el 3D a 5×. La pantalla superior ocupa toda la altura (1800×1080 en un monitor 1080p) con la inferior pequeña en la esquina superior derecha. Marcos, retratos y HUD se amplían con xBRZ. **El texto sigue viéndose blando**: la fuente original es un mapa de bits de ~11 px; falta una fuente en alta resolución. |
 | 5. 60 fps, nombre e icono propios, tecla de velocidad ×2 | Pendiente (el runtime ya trae avance rápido e interpolación de fotogramas; falta probarlos). |
+
+Arreglado: el Pokémon quedaba tapado por las escaleras al pisarlas (la 3DS aplica los factores de mezcla también en las ecuaciones mínimo/máximo; el runtime no).
 
 Problemas conocidos:
 
@@ -42,6 +44,7 @@ Avisos honestos:
 - Son proyectos de un solo autor con unos tres meses de vida, y este juego no
   figura en su lista de compatibilidad.
 - 3dsrecomp declara MIT en su `Cargo.toml` pero no tiene archivo `LICENSE`.
+- `patches/zakuro-psmd.patch` añade al runtime la disposición a pantalla llena, el escalado xBRZ (biblioteca `xbrz-rs`, GPL-3.0-only: el ejecutable resultante queda bajo GPL-3.0) y el arreglo de mezcla.
 - El resultado es híbrido: lo que el recompilador no cubre se interpreta, y el
   programa sigue leyendo los datos del juego de tu volcado.
 
@@ -53,6 +56,7 @@ y Python 3 con Pillow. Con `C:\msys64\ucrt64\bin` en el `PATH`:
 ```
 git clone https://github.com/fearkov/3dsrecomp upstream/3dsrecomp
 git clone https://github.com/fearkov/zakuro upstream/zakuro
+git -C upstream/zakuro checkout 14e5786 && git -C upstream/zakuro apply ../../patches/zakuro-psmd.patch
 cargo build --release --manifest-path upstream/3dsrecomp/Cargo.toml
 upstream/3dsrecomp/target/release/3dsrecomp port <volcado.3ds> port --name psmd --zakuro upstream/zakuro
 cargo build --release --manifest-path port/Cargo.toml
