@@ -1,0 +1,84 @@
+# Pokémon Mundo Megamisterioso (3DS) — port nativo a PC
+
+Port a PC por **recompilación estática** de *Pokémon Super Mystery Dungeon*
+(Nintendo 3DS, versión europea `CTR-P-BPXP`), a partir de un volcado propio.
+
+Este repositorio no contiene ni contendrá nada del juego: ni el volcado, ni el
+ejecutable, ni el código C que se genera a partir de él. Necesitas tu propia
+copia, volcada y descifrada en tu consola.
+
+## Estado (20-dic-2026)
+
+| Etapa | Estado |
+|---|---|
+| 0. Identificar y extraer el volcado | Hecho. `tools/ctr_extract.py` probado con el volcado real. |
+| 1. Recompilar el ejecutable y arrancar registrando llamadas al sistema y servicios | Hecho. 53 237 funciones, 93,8 % del código cubierto; al ejecutar, solo el 0,02–0,06 % de las instrucciones pasa por el intérprete. |
+| 2. Imagen correcta | Hecho hasta donde se ha probado: intro, cuestionario, elección de Pokémon, cinemática inicial y primera mazmorra se ven bien y en español. |
+| 3. Jugable de principio a fin, guardar y cargar | **En pruebas.** Jugado con entradas guionizadas hasta la planta 2 de la primera mazmorra. Guardar/cargar partida sin probar. Sonido sin escuchar (las pruebas son sin ventana). |
+| 4. Pantalla completa y más resolución | `jugar.cmd` abre en pantalla completa con el 3D a 5× (2000×1200). **Sin comprobar a ojo en ventana.** |
+| 5. 60 fps, nombre e icono propios, tecla de velocidad ×2 | Pendiente (el runtime ya trae avance rápido e interpolación de fotogramas; falta probarlos). |
+
+Problemas conocidos:
+
+- Aviso `fs: unknown archive 0x567890B4` al arrancar (un archivo del sistema que
+  el runtime no implementa). Sin efecto visible por ahora.
+- Un único fotograma de la cinemática inicial accede a 48 páginas sin mapear
+  justo después de la VRAM (`0x1F600000`–`0x1F62F000`). Sin efecto visible.
+- El juego enciende la cámara al arrancar; `jugar.cmd` la deja desactivada.
+
+## Cómo está hecho
+
+3DS no se parece a Switch (ARM11 de 32 bits con ARM y Thumb, GPU PICA200,
+sistema Horizon/ctr, dos pantallas), así que el port de Switch
+(`PMD-RTDX-Recomp`) no se reutiliza. La base son dos proyectos abiertos:
+
+- [3dsrecomp](https://github.com/fearkov/3dsrecomp): recompilador estático de
+  3DS (ARM, Thumb y VFP a C).
+- [Zakuro](https://github.com/fearkov/zakuro) (MIT): el runtime: núcleo,
+  servicios, PICA200 sobre Vulkan y sonido.
+
+Avisos honestos:
+
+- Son proyectos de un solo autor con unos tres meses de vida, y este juego no
+  figura en su lista de compatibilidad.
+- 3dsrecomp declara MIT en su `Cargo.toml` pero no tiene archivo `LICENSE`.
+- El resultado es híbrido: lo que el recompilador no cubre se interpreta, y el
+  programa sigue leyendo los datos del juego de tu volcado.
+
+## Compilar (Windows, MSYS2 UCRT64)
+
+Hace falta MSYS2 con `mingw-w64-ucrt-x86_64-gcc` y `mingw-w64-ucrt-x86_64-rust`,
+y Python 3 con Pillow. Con `C:\msys64\ucrt64\bin` en el `PATH`:
+
+```
+git clone https://github.com/fearkov/3dsrecomp upstream/3dsrecomp
+git clone https://github.com/fearkov/zakuro upstream/zakuro
+cargo build --release --manifest-path upstream/3dsrecomp/Cargo.toml
+upstream/3dsrecomp/target/release/3dsrecomp port <volcado.3ds> port --name psmd --zakuro upstream/zakuro
+cargo build --release --manifest-path port/Cargo.toml
+```
+
+`3dsrecomp port` genera 479 MB de C y limita los compiladores en paralelo según
+la RAM libre; con poca RAM tarda horas. Compilar a mano `port/code/*.c` con
+`gcc -O2 -ffp-contract=off -fno-math-errno -w` en paralelo (unos 200 MB por
+proceso) y archivar con `ar rcs librecomp.a *.o` lleva unos 30 minutos.
+
+## Jugar
+
+```
+jugar.cmd <ruta\al\volcado.3ds>
+```
+
+Teclas: X = A, Z = B, S = X, A = Y, Q = L, W = R, Intro = START, flechas =
+cruceta. F9 cambia la disposición de pantallas, F11 pantalla completa, Esc el
+menú, F5/F8 guardar y cargar estado. Los ajustes están en
+`config/zakuro/settings.toml` y la partida en `partida/`.
+
+## Herramientas de prueba
+
+- `tools/ctr_extract.py`: ficha del volcado, `exheader.bin` y `code.bin`.
+- `tools/step.py`: avanza el juego sin ventana con entradas guionizadas, guarda
+  capturas de las dos pantallas y un estado para continuar.
+- `tools/explore.py`: recorre una planta de mazmorra automáticamente leyendo la
+  pantalla y baja las escaleras.
+- `tools/sheet.py`: une capturas en una sola imagen.

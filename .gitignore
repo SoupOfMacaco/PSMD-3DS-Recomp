@@ -1,0 +1,21 @@
+# Contenido del juego o derivado de él: nunca al repositorio.
+dump/
+build/
+port/
+*.cia
+*.3ds
+*.cci
+*.cxi
+*.bin
+*.sav
+# Código C generado a partir del juego
+code/
+generated/
+__pycache__/
+target/
+data/
+upstream/
+*.log
+play/
+config/
+partida/

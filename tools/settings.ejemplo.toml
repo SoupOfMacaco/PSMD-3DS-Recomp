@@ -1,0 +1,70 @@
+language = "spanish"
+renderer = "vulkan"
+hardware_rasterizer = true
+resolution = 5
+texture_packs = true
+frame_interpolation = false
+recompiled = true
+scale = 2
+layout = "large_top"
+orientation = "north"
+filter = "smooth"
+integer_scale = false
+top_shape = "console"
+stereo = "off"
+depth_3d = 50
+swap_eyes = false
+volume = 1.0
+mute = false
+show_fps = false
+background_opacity = 0.35
+camera = "Nothing"
+microphone = "Nothing"
+nickname = ""
+room_address = ""
+room_name = ""
+room_port = 24873
+
+[keys]
+a = "KeyX"
+b = "KeyZ"
+x = "KeyS"
+y = "KeyA"
+l = "KeyQ"
+r = "KeyW"
+start = "Enter"
+select = "Backspace"
+up = "ArrowUp"
+down = "ArrowDown"
+left = "ArrowLeft"
+right = "ArrowRight"
+circle_up = "KeyI"
+circle_down = "KeyK"
+circle_left = "KeyJ"
+circle_right = "KeyL"
+zl = "Digit1"
+zr = "Digit2"
+c_up = "KeyT"
+c_down = "KeyG"
+c_left = "KeyF"
+c_right = "KeyH"
+
+[pad]
+a = "East"
+b = "South"
+x = "North"
+y = "West"
+l = "LeftTrigger"
+r = "RightTrigger"
+start = "Start"
+select = "Select"
+up = "DPadUp"
+down = "DPadDown"
+left = "DPadLeft"
+right = "DPadRight"
+zl = "LeftTrigger2"
+zr = "RightTrigger2"
+
+[enhancements]
+
+[per_game]
