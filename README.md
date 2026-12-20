@@ -112,7 +112,7 @@ Para quitar una imagen que no te guste, borra su PNG de
   pantalla y baja las escaleras.
 - `tools/sheet.py`: une capturas en una sola imagen.
 - `tools/romfs.py`: lista o extrae archivos del RomFS del volcado.
-- `tools/hd_pack.py`, `tools/hd_caras.py` y `tools/hd_fuente.py`: paquete de texturas en alta definición (imágenes, retratos y letras).
+- `tools/hd_pack.py`, `tools/hd_caras.py`, `tools/hd_pokemon.py` y `tools/hd_fuente.py`: paquete de texturas en alta definición (imágenes, retratos, modelos de todos los Pokémon y letras).
 - `tools/captura.ps1`: lanza el juego en pantalla completa y guarda una captura real.
 
 ## Créditos

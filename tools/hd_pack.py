@@ -20,7 +20,11 @@ import tempfile
 import time
 from pathlib import Path
 
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageFilter
+
+sys.path.insert(0, str(Path(__file__).parent))
+from hd_fuente import nitida
 
 ROOT = Path(__file__).resolve().parent.parent
 EXE = ROOT / "upscale/realesrgan/realesrgan-ncnn-vulkan.exe"
@@ -48,6 +52,40 @@ def wanted(path, models=False):
     return a.getextrema()[1] != 0         # del todo transparente: nada que reescalar
 
 
+def alfa_hd(alpha, size):
+    """la transparencia original ampliada: con el borde trazado y duro donde la original lo tiene duro (iconos,
+    cifras), y suave donde se desvanece poco a poco (sombras, brillos), que endurecida quedaria a escalones"""
+    suave = alpha.resize(size, Image.BICUBIC)
+    if size != (alpha.width * 4, alpha.height * 4):
+        return suave
+    dura = Image.fromarray((np.clip(nitida(alpha), 0, 1) * 255 + 0.5).astype(np.uint8), "L")
+    salto = np.asarray(alpha.filter(ImageFilter.MaxFilter(3)), dtype=np.int16) - np.asarray(alpha.filter(ImageFilter.MinFilter(3)), dtype=np.int16)
+    peso = Image.fromarray((np.clip((salto - 70) / 60.0, 0, 1) * 255).astype(np.uint8), "L")
+    peso = peso.filter(ImageFilter.MaxFilter(3)).resize(size, Image.BILINEAR)
+    return Image.composite(dura, suave, peso)
+
+
+def realfa(dump, packs):
+    """rehace la transparencia de lo ya reescalado (sin pasar otra vez por la IA)"""
+    n = 0
+    for p in sorted(dump.glob("tex1_*.png")):
+        if p.stem.split("_")[3] in ETC1 | MASKS or not (packs[0] / p.name).exists():
+            continue
+        try:
+            alpha = Image.open(p).convert("RGBA").split()[3]
+        except OSError:
+            continue                      # a medio escribir
+        if alpha.getextrema() == (255, 255):
+            continue
+        hd = Image.open(packs[0] / p.name).convert("RGBA")
+        hd.putalpha(alfa_hd(alpha, hd.size))
+        for pack in packs:
+            if (pack / p.name).exists():
+                hd.save(pack / p.name)
+        n += 1
+    return n
+
+
 def run(dump, packs, model, models=False):
     packs[0].mkdir(parents=True, exist_ok=True)
     new = [p for p in sorted(dump.glob("tex1_*.png")) if not (packs[0] / p.name).exists()]
@@ -71,7 +109,7 @@ def run(dump, packs, model, models=False):
             hd = Image.open(out).convert("RGBA")
             alpha = Image.open(p).convert("RGBA").split()[3]
             if alpha.getextrema() != (255, 255):
-                hd.putalpha(alpha.resize(hd.size, Image.BICUBIC))
+                hd.putalpha(alfa_hd(alpha, hd.size) if p.stem.split("_")[3] not in ETC1 else alpha.resize(hd.size, Image.BICUBIC))
             for pack in packs:
                 pack.mkdir(parents=True, exist_ok=True)
                 hd.save(pack / p.name)
@@ -88,10 +126,14 @@ def main():
     ap.add_argument("--modelo", default="realesrgan-x4plus-anime")
     ap.add_argument("--modelos", action="store_true", help="tambien las texturas de modelos 3D y escenarios")
     ap.add_argument("--vigilar", action="store_true", help="seguir reescalando lo que vaya apareciendo")
+    ap.add_argument("--realfa", action="store_true", help="solo rehacer la transparencia de lo ya reescalado")
     a = ap.parse_args()
+    packs = [d / "mods" / TITLE / "textures" for d in a.datos]
+    if a.realfa:
+        print("transparencia rehecha en %d texturas" % realfa(a.volcado, packs))
+        return 0
     if not EXE.exists():
         sys.exit("falta %s" % EXE)
-    packs = [d / "mods" / TITLE / "textures" for d in a.datos]
     while True:
         n = run(a.volcado, packs, a.modelo, a.modelos)
         if n:
