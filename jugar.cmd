@@ -18,5 +18,5 @@ rem si esta Real-ESRGAN, el juego guarda las imagenes 2D que va usando y al cerr
 rem con IA las nuevas (tools\hd_pack.py); se ven en alta definicion desde la siguiente partida
 if exist "%AQUI%upscale\realesrgan\realesrgan-ncnn-vulkan.exe" set "ZAKURO_DUMP_TEXTURES=%AQUI%texdump"
 start "" /wait "%AQUI%port\target\release\MundoMegamisterioso.exe" "%ROM%" --fullscreen --fast-forward 2 --data "%AQUI%partida"
-if defined ZAKURO_DUMP_TEXTURES python "%AQUI%tools\hd_pack.py" --volcado "%AQUI%texdump" --datos "%AQUI%partida" --modelos
+if defined ZAKURO_DUMP_TEXTURES python "%AQUI%tools\hd_pack.py" --volcado "%AQUI%texdump" --datos "%AQUI%partida"
 if defined ZAKURO_DUMP_TEXTURES python "%AQUI%tools\hd_fuente.py" --volcado "%AQUI%texdump" --datos "%AQUI%partida"
