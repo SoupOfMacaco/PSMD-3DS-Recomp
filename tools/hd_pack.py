@@ -31,9 +31,9 @@ EXE = ROOT / "upscale/realesrgan/realesrgan-ncnn-vulkan.exe"
 TITLE = "0004000000174400"
 # formatos de solo brillo/transparencia (fuentes, mascaras): los amplia mejor el propio runtime
 MASKS = {"5", "7", "8", "9", "10", "11"}
-# atlas de suelo y paredes de las mazmorras: el juego recorta de ellos baldosas que no son vecinas, y cualquier
-# ampliacion que mezcle texels (la IA, incluso una bicubica) mete en el borde de cada baldosa el color del texel de
-# al lado: una cuadricula de lineas. Se quedan con su textura original, que el runtime amplia con xBRZ sin mezclar
+# atlas de suelo y paredes de las mazmorras: el juego guarda pegados en ellos trozos que no son vecinos, y ampliados
+# enteros la IA remarca el borde entre dos trozos: una cuadricula de lineas en el filo de cada baldosa. Los amplia
+# tools/hd_suelo.py, trozo a trozo
 ATLAS_SUELO = {(256, 512), (128, 512)}
 # texturas comprimidas ETC1: las de los modelos 3D y los escenarios (solo con --modelos)
 ETC1 = {"12", "13"}

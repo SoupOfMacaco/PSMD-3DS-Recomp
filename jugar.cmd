@@ -21,4 +21,6 @@ start "" /wait "%AQUI%port\target\release\MundoMegamisterioso.exe" "%ROM%" --ful
 if defined ZAKURO_DUMP_TEXTURES python "%AQUI%tools\hd_pack.py" --volcado "%AQUI%texdump" --datos "%AQUI%partida"
 rem suelos, escenarios y objetos: con el modelo general, que no les alisa el dibujo
 if defined ZAKURO_DUMP_TEXTURES python "%AQUI%tools\hd_pack.py" --volcado "%AQUI%texdump" --datos "%AQUI%partida" --modelos --modelo realesrgan-x4plus
+rem atlas de suelo y paredes de las mazmorras: por trozos, para que no salga cuadricula entre baldosas
+if defined ZAKURO_DUMP_TEXTURES python "%AQUI%tools\hd_suelo.py" --volcado "%AQUI%texdump" --datos "%AQUI%partida"
 if defined ZAKURO_DUMP_TEXTURES python "%AQUI%tools\hd_fuente.py" --volcado "%AQUI%texdump" --datos "%AQUI%partida"
