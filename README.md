@@ -15,7 +15,7 @@ copia, volcada y descifrada en tu consola.
 | 1. Recompilar el ejecutable y arrancar registrando llamadas al sistema y servicios | Hecho. 53 237 funciones, 93,8 % del código cubierto; al ejecutar, solo el 0,02–0,06 % de las instrucciones pasa por el intérprete. |
 | 2. Imagen correcta | Hecho hasta donde se ha probado: intro, cuestionario, elección de Pokémon, cinemática inicial y primera mazmorra se ven bien y en español. |
 | 3. Jugable de principio a fin, guardar y cargar | **En pruebas.** Jugado con entradas guionizadas hasta la planta 2 de la primera mazmorra. Guardar/cargar partida sin probar. Sonido sin escuchar (las pruebas son sin ventana). |
-| 4. Pantalla completa y más resolución | `jugar.cmd` abre en pantalla completa. La pantalla superior se muestra a un múltiplo exacto de la consola (4× = 1600×960 en un monitor 1080p) y el 3D se dibuja a esa misma resolución, píxel a píxel; la inferior ocupa el ancho restante a su lado. Texto ampliado con bordes afilados; marcos, retratos y HUD con xBRZ. **Límite:** las imágenes 2D del juego (logo, retratos, fondos) son de 240p y ampliadas no llegan a ser HD de verdad; haría falta un paquete de texturas reescaladas. |
+| 4. Pantalla completa y más resolución | `jugar.cmd` abre en pantalla completa. La pantalla superior se muestra a un múltiplo exacto de la consola (4× = 1600×960 en un monitor 1080p) y el 3D se dibuja a esa misma resolución, píxel a píxel; la inferior ocupa el ancho restante a su lado. Texto ampliado con bordes afilados; marcos, retratos y HUD con xBRZ. Las imágenes del juego (logo, interfaz, retratos, texturas de modelos y escenarios) se sustituyen por versiones reescaladas 4× con IA, generadas en tu equipo (ver «Alta definición»). |
 | 5. 60 fps, nombre e icono propios, tecla de velocidad ×2 | Hecho. 60 fps por interpolación (el juego dibuja a 30 y el runtime genera el fotograma intermedio; medido en ventana: 60 mostrados por segundo). El programa se llama `MundoMegamisterioso.exe`, con título de ventana e icono propios. Mantener Tab acelera a ×2. |
 
 Arreglado: el Pokémon quedaba tapado por las escaleras al pisarlas (la 3DS aplica los factores de mezcla también en las ecuaciones mínimo/máximo; el runtime no).
@@ -78,6 +78,29 @@ cruceta. F9 cambia la disposición de pantallas, F11 pantalla completa, Esc el
 menú, Tab (mantenido) velocidad ×2, F5/F8 guardar y cargar estado. Los ajustes están en
 `config/zakuro/settings.toml` y la partida en `partida/`.
 
+## Alta definición
+
+Las imágenes del juego están hechas para 400×240. Para que se vean bien a 1080p
+se reescalan 4× con [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)
+(modelo de dibujo) y se cargan como paquete de texturas. Todo se genera en tu
+equipo a partir de tu volcado y queda en carpetas que git ignora.
+
+1. Descomprime `realesrgan-ncnn-vulkan` para Windows (publicaciones de
+   xinntao/Real-ESRGAN) en `upscale/realesrgan/`.
+2. Retratos de todos los Pokémon, de una vez (3910 imágenes, unos 10 minutos con
+   una RTX 3050, 300 MB):
+   ```
+   cargo build --release --manifest-path upstream/zakuro/Cargo.toml -p zakuro-gpu --example dump_raw --target-dir target
+   python tools/hd_caras.py <volcado.3ds>
+   ```
+3. El resto se cubre solo: con Real-ESRGAN presente, `jugar.cmd` hace que el
+   juego guarde en `texdump/` cada imagen que usa y, al cerrarlo, reescala las
+   nuevas (`tools/hd_pack.py`). Se ven en alta definición desde la siguiente
+   partida. Las fuentes y máscaras no pasan por la IA: las amplía el runtime.
+
+Para quitar una imagen que no te guste, borra su PNG de
+`partida/mods/0004000000174400/textures/`.
+
 ## Herramientas de prueba
 
 - `tools/ctr_extract.py`: ficha del volcado, `exheader.bin` y `code.bin`.
@@ -86,6 +109,9 @@ menú, Tab (mantenido) velocidad ×2, F5/F8 guardar y cargar estado. Los ajustes
 - `tools/explore.py`: recorre una planta de mazmorra automáticamente leyendo la
   pantalla y baja las escaleras.
 - `tools/sheet.py`: une capturas en una sola imagen.
+- `tools/romfs.py`: lista o extrae archivos del RomFS del volcado.
+- `tools/hd_pack.py` y `tools/hd_caras.py`: paquete de texturas en alta definición.
+- `tools/captura.ps1`: lanza el juego en pantalla completa y guarda una captura real.
 
 ## Créditos
 
@@ -93,6 +119,7 @@ Este port no existiría sin el trabajo de otros. Las bases son:
 
 - **[3dsrecomp](https://github.com/fearkov/3dsrecomp)**, de fearkov: el recompilador estático de 3DS que traduce el código del juego a C.
 - **[Zakuro](https://github.com/fearkov/zakuro)**, de fearkov (licencia MIT): el runtime (núcleo, servicios, GPU PICA200 sobre Vulkan y sonido). Este port usa una bifurcación con cambios propios: [SoupOfMacaco/zakuro](https://github.com/SoupOfMacaco/zakuro), rama `psmd`.
+- **[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)**, de Xintao Wang y colaboradores (BSD-3-Clause): reescalado con IA de las imágenes del juego. No se incluye en el repositorio.
 - **[xbrz-rs](https://github.com/bell345/xbrz-rs)**, de bell345 (GPL-3.0-only), port a Rust del algoritmo xBRZ de Zenju: ampliado de texturas 2D.
 - La idea y la forma de trabajo vienen de mi port anterior de Switch, [PMD-RTDX-Recomp](https://github.com/SoupOfMacaco/PMD-RTDX-Recomp), basado a su vez en OpenSmash-Ultimate.
 
