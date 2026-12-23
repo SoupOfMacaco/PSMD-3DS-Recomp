@@ -84,8 +84,11 @@ puede volver a lanzar: lo ya hecho no se repite.
 Sin preguntas (para automatizar): variables `PSMD_DESTINO`, `PSMD_SI=1`,
 `PSMD_HD=0/1`, `PSMD_ACCESO=0` y la ruta del volcado como argumento.
 
-Probado el 22-dic-2026 en un Windows 11 que ya tenía MSYS2, git y Python; la
-instalación de MSYS2 con `winget` desde cero no está probada.
+Probado entero el 22-dic-2026 en un Windows 11 que ya tenía MSYS2, git y Python,
+en una carpeta nueva y con el instalador descargado de aquí: 37 minutos sin el
+paquete HD, y el juego instalado arranca. Sin probar: la instalación de MSYS2
+con `winget` desde cero, un volcado `.cia` y la generación completa del paquete
+HD desde el instalador (sus pasos sí se han usado uno a uno).
 
 ## Compilar a mano (Windows, MSYS2 UCRT64)
 
