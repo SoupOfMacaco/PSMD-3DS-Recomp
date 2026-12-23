@@ -22,6 +22,14 @@ Arreglado: el Pokémon quedaba tapado por las escaleras al pisarlas (la 3DS apli
 
 Problemas conocidos:
 
+- **Con batería va a 30 imágenes por segundo.** En un portátil sin enchufar, el
+  controlador de NVIDIA limita los juegos a 30 imágenes por segundo (ahorro de
+  batería), y en los AMD con dos gráficas el sistema suele elegir la integrada.
+  El juego mantiene su velocidad y el sonido (se salta imágenes en vez de
+  frenarse), pero los 60 fps solo se ven con el cargador puesto, o quitando el
+  límite en la aplicación de NVIDIA («Battery Boost»). Medido el 22-dic-2026:
+  con batería, 60 fotogramas emulados y 30 mostrados por segundo.
+
 - Aviso `fs: unknown archive 0x567890B4` al arrancar (un archivo del sistema que
   el runtime no implementa). Sin efecto visible por ahora.
 - Un único fotograma de la cinemática inicial accede a 48 páginas sin mapear
