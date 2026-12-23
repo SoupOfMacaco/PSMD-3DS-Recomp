@@ -7,14 +7,14 @@ Este repositorio no contiene ni contendrá nada del juego: ni el volcado, ni el
 ejecutable, ni el código C que se genera a partir de él. Necesitas tu propia
 copia, volcada y descifrada en tu consola.
 
-## Estado (20-dic-2026)
+## Estado (22-dic-2026)
 
 | Etapa | Estado |
 |---|---|
 | 0. Identificar y extraer el volcado | Hecho. `tools/ctr_extract.py` probado con el volcado real. |
 | 1. Recompilar el ejecutable y arrancar registrando llamadas al sistema y servicios | Hecho. 53 237 funciones, 93,8 % del código cubierto; al ejecutar, solo el 0,02–0,06 % de las instrucciones pasa por el intérprete. |
 | 2. Imagen correcta | Hecho hasta donde se ha probado: intro, cuestionario, elección de Pokémon, cinemática inicial y primera mazmorra se ven bien y en español. |
-| 3. Jugable de principio a fin, guardar y cargar | **En pruebas.** Jugado con entradas guionizadas hasta la planta 2 de la primera mazmorra. Guardar/cargar partida sin probar. Sonido sin escuchar (las pruebas son sin ventana). |
+| 3. Jugable de principio a fin, guardar y cargar | **En pruebas, jugable.** Jugado en pantalla por una persona los primeros capítulos (varias mazmorras, pueblo, cinemáticas, guardar y cargar partida, sonido) sin bloqueos. El resto del juego está sin probar. Estados de guardado comprobados en ventana dentro de una mazmorra (guardar, cargar, cambiar de ranura y deshacer la carga). |
 | 4. Pantalla completa y más resolución | `jugar.cmd` abre en pantalla completa. La pantalla superior se muestra a un múltiplo exacto de la consola (4× = 1600×960 en un monitor 1080p) y el 3D se dibuja a esa misma resolución, píxel a píxel; la inferior ocupa el ancho restante a su lado. Texto ampliado con bordes afilados; marcos, retratos y HUD con xBRZ. Las imágenes del juego (logo, interfaz, retratos y texturas de los modelos de los Pokémon) se sustituyen por versiones reescaladas 4× con IA, generadas en tu equipo (ver «Alta definición»). Escenarios, objetos y trampas van con otro modelo (realesrgan-x4plus), que no les alisa el dibujo, y con un margen envolvente para que las texturas que se repiten sigan casando. Los atlas de suelo y pared de las mazmorras se reescalan aparte (`tools/hd_suelo.py`): el juego guarda pegados en ellos trozos que no son vecinos y, ampliados enteros, la IA remarca el borde entre trozos y deja una cuadrícula de líneas; por eso se amplían bloque a bloque, viendo alrededor solo lo que es continuación de cada bloque. |
 | 5. 60 fps, nombre e icono propios, tecla de velocidad ×2 | Hecho. 60 fps por interpolación (el juego dibuja a 30 y el runtime genera el fotograma intermedio; medido en ventana: 60 mostrados por segundo). El programa se llama `MundoMegamisterioso.exe`, con título de ventana e icono propios. Mantener Tab acelera a ×2. En portátiles con dos gráficas el programa desactiva la capa «switchable graphics» de AMD para que Vulkan le deje usar la dedicada (sin eso acababa en la integrada, a la mitad de fotogramas); `PSMD_GPU_CAPA=1` la deja puesta. Medido en el banco de pruebas con una RTX 3050 a 4×: unos 3,8 ms de gráfica por fotograma. El volcado de texturas para el paquete HD ya no guarda las que el juego redibuja sin parar (el minimapa). Limitación conocida: al correr (una casilla por fotograma) puede faltar una baldosa en el borde de salida de la pantalla en el fotograma intermedio, porque el juego ya no la dibuja. |
 
@@ -48,7 +48,46 @@ Avisos honestos:
 - El resultado es híbrido: lo que el recompilador no cubre se interpreta, y el
   programa sigue leyendo los datos del juego de tu volcado.
 
-## Compilar (Windows, MSYS2 UCRT64)
+## Instalar (lo fácil)
+
+Solo hacen falta dos cosas: el instalador y **tu propia copia del juego**
+(volcado descifrado de tu cartucho o de tu descarga, versión europea
+`CTR-P-BPXP`, en `.3ds`, `.cci`, `.cxi` o `.cia`).
+
+1. Descarga [`instalar.cmd`](https://github.com/SoupOfMacaco/PSMD-3DS-Recomp/releases/latest/download/instalar.cmd)
+   y ábrelo con doble clic (Windows 10/11 de 64 bits).
+2. Elige la carpeta donde instalar y, en la ventana que se abre, tu volcado.
+3. Espera. Al terminar hay un acceso directo «Mundo Megamisterioso» en el
+   escritorio.
+
+Qué hace, por orden:
+
+- Instala lo que falte para compilar: [MSYS2](https://www.msys2.org) (con
+  `winget`) y, dentro, gcc, Rust y, si tu sistema no tiene uno con Pillow y
+  numpy, Python.
+- Descarga este repositorio, 3dsrecomp y la bifurcación de Zakuro.
+- Comprueba que el volcado es el juego correcto y que está descifrado.
+- Recompila el código del juego a C (unos 480 MB) y lo compila. **Es el paso
+  largo**: depende de la memoria libre, porque de ella sale cuántos archivos
+  se compilan a la vez. Con 5 a la vez fueron unos 30 minutos; con 2 GB libres
+  y el equipo ocupado, varias horas. Conviene cerrar otros programas.
+- Opcional (lo pregunta): descarga Real-ESRGAN y genera el paquete de texturas
+  en alta definición a partir de tu volcado (unos 2,5 GB, más de una hora con
+  una gráfica dedicada). Sin él el juego funciona igual, con las imágenes
+  originales ampliadas por el runtime.
+
+No descarga ni contiene nada del juego: el ejecutable y las imágenes se
+generan en tu equipo a partir de tu copia, y por eso no se pueden ofrecer ya
+hechos. Hacen falta unos 12 GB libres y conexión a internet. Si algo falla, se
+puede volver a lanzar: lo ya hecho no se repite.
+
+Sin preguntas (para automatizar): variables `PSMD_DESTINO`, `PSMD_SI=1`,
+`PSMD_HD=0/1`, `PSMD_ACCESO=0` y la ruta del volcado como argumento.
+
+Probado el 22-dic-2026 en un Windows 11 que ya tenía MSYS2, git y Python; la
+instalación de MSYS2 con `winget` desde cero no está probada.
+
+## Compilar a mano (Windows, MSYS2 UCRT64)
 
 Hace falta MSYS2 con `mingw-w64-ucrt-x86_64-gcc` y `mingw-w64-ucrt-x86_64-rust`,
 y Python 3 con Pillow. Con `C:\msys64\ucrt64\bin` en el `PATH`:
@@ -69,14 +108,39 @@ proceso) y archivar con `ar rcs librecomp.a *.o` lleva unos 30 minutos.
 
 ## Jugar
 
+El acceso directo del escritorio, o:
+
 ```
-jugar.cmd <ruta\al\volcado.3ds>
+jugar.cmd [ruta\al\volcado.3ds]
 ```
 
-Teclas: X = A, Z = B, S = X, A = Y, Q = L, W = R, Intro = START, flechas =
-cruceta. F9 cambia la disposición de pantallas, F11 pantalla completa, Esc el
-menú, Tab (mantenido) velocidad ×2, F5/F8 guardar y cargar estado. Los ajustes están en
-`config/zakuro/settings.toml` y la partida en `partida/`.
+Sin ruta usa el volcado que eligió el instalador (`config/volcado.txt`).
+
+| Tecla | Hace |
+|---|---|
+| X, Z, S, A | A, B, X, Y |
+| Q, W | L, R |
+| Intro, Retroceso | START, SELECT |
+| Flechas | Cruceta |
+| Tab (mantenido) | Velocidad ×2 |
+| F1 | Pausa |
+| F5 | Guardar estado en la ranura elegida |
+| F8 | Cargar el estado de la ranura elegida |
+| F6, F7 | Ranura anterior, ranura siguiente (1 a 9) |
+| F4 | Deshacer la última carga de estado |
+| F9, F10 | Cambiar la disposición de las pantallas |
+| F11 | Pantalla completa |
+| Esc | Menú (ajustes, teclas, mando, ranuras, trucos) |
+
+Los estados de guardado son instantáneas del juego entero, como en un
+emulador: sirven en cualquier momento, también en mitad de una mazmorra.
+Antes de cargar uno se guarda aparte cómo estaba el juego, así que una carga
+por error se deshace con F4. Están en `partida/states/`. Son aparte de la
+partida normal del juego, que sigue funcionando como en la consola y está en
+`partida/user/`. Un estado guardado con una versión del programa puede no
+cargar en otra: la partida normal sí se conserva siempre.
+
+Los ajustes están en `config/zakuro/settings.toml`.
 
 ## Alta definición
 
@@ -112,6 +176,7 @@ Para quitar una imagen que no te guste, borra su PNG de
   pantalla y baja las escaleras.
 - `tools/sheet.py`: une capturas en una sola imagen.
 - `tools/romfs.py`: lista o extrae archivos del RomFS del volcado.
+- `tools/hd_todo.py`: genera de una vez todo el paquete en alta definición (lo usa el instalador).
 - `tools/hd_pack.py`, `tools/hd_caras.py`, `tools/hd_pokemon.py`, `tools/hd_suelo.py` y `tools/hd_fuente.py`: paquete de texturas en alta definición (imágenes, retratos, letras y, sacados directamente del volcado con `hd_pokemon.py --archivo <fichero>.bin`, los modelos de todos los Pokémon, escenarios, objetos y trampas; `hd_suelo.py` hace los atlas de suelo y pared de las mazmorras sin cuadrícula).
 - `tools/captura.ps1`: lanza el juego en pantalla completa y guarda una captura real.
 
