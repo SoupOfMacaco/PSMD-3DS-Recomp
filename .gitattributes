@@ -1,0 +1,2 @@
+# los .cmd se guardan tal cual, con fin de linea de Windows
+*.cmd -text
