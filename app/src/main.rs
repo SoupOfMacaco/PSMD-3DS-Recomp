@@ -20,6 +20,12 @@ fn main() {
     if std::env::var_os("ZAKURO_WINDOW_TITLE").is_none() {
         std::env::set_var("ZAKURO_WINDOW_TITLE", "Mundo Megamisterioso");
     }
+    // portatiles con dos graficas: la capa "switchable graphics" de AMD le esconde la dedicada a los programas que no
+    // conoce y el juego acababa en la integrada (Radeon 740M en vez de la RTX 3050: la mitad de fotogramas y los vertices
+    // en la CPU). Sin la capa Vulkan lista las dos y el runtime ya prefiere la dedicada. PSMD_GPU_CAPA=1 la deja puesta
+    if std::env::var_os("PSMD_GPU_CAPA").is_none() && std::env::var_os("DISABLE_LAYER_AMD_SWITCHABLE_GRAPHICS_1").is_none() {
+        std::env::set_var("DISABLE_LAYER_AMD_SWITCHABLE_GRAPHICS_1", "1");
+    }
     // SAFETY: the tables 3dsrecomp wrote beside the code build.rs links in
     let code = unsafe {
         zakuro::Linked::new(
