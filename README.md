@@ -158,12 +158,21 @@ Los ajustes están en `config/zakuro/settings.toml`.
 ## Pantalla de carga
 
 Al arrancar, en lugar de los iconos de carga del juego sobre negro, el programa
-muestra cuatro medallones (Charmander, Squirtle, Bulbasaur y Eevee) caminando en
-cuadrado y un texto corto sobre el port. Los retratos los saca
-`tools/carga.py` de tu volcado (lo hace el instalador) y quedan en
-`partida/carga/`; sin ellos solo sale el texto. Para cambiarlos, pon ahí tus
-propios `1.png`…`8.png`. Los mismos retratos caminan sobre la barra del
-instalador en cuanto este ha leído tu copia.
+muestra a Charmander, Squirtle, Bulbasaur y Eevee caminando en cuadrado y un
+texto corto sobre el port. Las imágenes están en `partida/carga/` y salen
+siempre de tu copia, nunca del repositorio:
+
+- El instalador deja ahí cuatro **medallones** con sus retratos
+  (`tools/carga.py`, `1.png`…`4.png`), que caminan dando saltitos. Son los
+  mismos que avanzan sobre la barra del instalador.
+- Si además hay fotogramas de caminata (`1_r_0.png`, `1_r_1.png`… para derecha,
+  `d` abajo, `l` izquierda y `u` arriba), cada uno muestra la caminata del lado
+  del cuadrado por el que va. Así se ven los **modelos 3D** del juego andando.
+  De momento esos fotogramas solo se han generado en el equipo donde se hace el
+  port, grabando los modelos en el banco de pruebas desde un estado guardado;
+  no hay todavía una herramienta que los saque de un volcado sin más.
+
+Sin imágenes solo sale el texto. Para cambiarlas, pon ahí las tuyas.
 
 ## Alta definición
 
