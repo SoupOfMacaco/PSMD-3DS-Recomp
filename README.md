@@ -65,9 +65,10 @@ Solo hacen falta dos cosas: el instalador y **tu propia copia del juego**
 
 1. Descarga [`instalar.cmd`](https://github.com/SoupOfMacaco/PSMD-3DS-Recomp/releases/latest/download/instalar.cmd)
    y ábrelo con doble clic (Windows 10/11 de 64 bits).
-2. Elige la carpeta donde instalar y, en la ventana que se abre, tu volcado.
-3. Espera. Al terminar hay un acceso directo «Mundo Megamisterioso» en el
-   escritorio.
+2. En la ventana, elige tu volcado y la carpeta donde instalar, y pulsa
+   **Instalar**.
+3. Espera: una barra muestra por dónde va. Al terminar, el botón **Jugar** y
+   un acceso directo «Mundo Megamisterioso» en el escritorio.
 
 Qué hace, por orden:
 
@@ -90,7 +91,7 @@ generan en tu equipo a partir de tu copia, y por eso no se pueden ofrecer ya
 hechos. Hacen falta unos 12 GB libres y conexión a internet. Si algo falla, se
 puede volver a lanzar: lo ya hecho no se repite.
 
-Sin preguntas (para automatizar): variables `PSMD_DESTINO`, `PSMD_SI=1`,
+Sin ventana (para automatizar): variables `PSMD_SI=1`, `PSMD_DESTINO`,
 `PSMD_HD=0/1`, `PSMD_ACCESO=0` y la ruta del volcado como argumento.
 
 Probado entero el 22-dic-2026 en un Windows 11 que ya tenía MSYS2, git y Python,
@@ -154,6 +155,16 @@ cargar en otra: la partida normal sí se conserva siempre.
 
 Los ajustes están en `config/zakuro/settings.toml`.
 
+## Pantalla de carga
+
+Al arrancar, en lugar de los iconos de carga del juego sobre negro, el programa
+muestra cuatro medallones (Charmander, Squirtle, Bulbasaur y Eevee) caminando en
+cuadrado y un texto corto sobre el port. Los retratos los saca
+`tools/carga.py` de tu volcado (lo hace el instalador) y quedan en
+`partida/carga/`; sin ellos solo sale el texto. Para cambiarlos, pon ahí tus
+propios `1.png`…`8.png`. Los mismos retratos caminan sobre la barra del
+instalador en cuanto este ha leído tu copia.
+
 ## Alta definición
 
 Las imágenes del juego están hechas para 400×240. Para que se vean bien a 1080p
@@ -188,6 +199,7 @@ Para quitar una imagen que no te guste, borra su PNG de
   pantalla y baja las escaleras.
 - `tools/sheet.py`: une capturas en una sola imagen.
 - `tools/romfs.py`: lista o extrae archivos del RomFS del volcado.
+- `tools/carga.py`: retratos de la pantalla de carga y del instalador, de tu volcado.
 - `tools/hd_todo.py`: genera de una vez todo el paquete en alta definición (lo usa el instalador).
 - `tools/hd_pack.py`, `tools/hd_caras.py`, `tools/hd_pokemon.py`, `tools/hd_suelo.py` y `tools/hd_fuente.py`: paquete de texturas en alta definición (imágenes, retratos, letras y, sacados directamente del volcado con `hd_pokemon.py --archivo <fichero>.bin`, los modelos de todos los Pokémon, escenarios, objetos y trampas; `hd_suelo.py` hace los atlas de suelo y pared de las mazmorras sin cuadrícula).
 - `tools/captura.ps1`: lanza el juego en pantalla completa y guarda una captura real.

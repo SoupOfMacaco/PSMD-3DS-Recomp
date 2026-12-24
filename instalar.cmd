@@ -143,7 +143,7 @@ if (-not $env:PSMD_SI) {
             }
             if ($cargadas.Count -eq 4) { $estado.fotos = $cargadas }
         }
-        if ($estado.proceso) {
+        if ($estado.proceso -and -not $estado.fin) {
             # lo nuevo del registro
             try {
                 $fs = New-Object IO.FileStream($estado.log, 'Open', 'Read', 'ReadWrite')
@@ -359,7 +359,9 @@ if (-not (Test-Path "$raiz\upstream\zakuro\Cargo.toml")) {
     Ejecuta $git @('clone', '-b', 'psmd', $ZAKURO, "$raiz\upstream\zakuro") 'La descarga del runtime (Zakuro, rama psmd)'
 } else {
     # la ultima version del runtime, si la copia no tiene cambios propios
-    & $git -C "$raiz\upstream\zakuro" pull -q --ff-only 2>$null
+    $antes = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    & $git -C "$raiz\upstream\zakuro" pull -q --ff-only 2>&1 | Out-Null
+    $ErrorActionPreference = $antes
     if ($LASTEXITCODE -ne 0) { Nota 'Zakuro no se ha podido actualizar (tiene cambios propios o no hay red); se usa la copia que hay' }
 }
 
