@@ -1,13 +1,14 @@
 # Pokémon Mundo Megamisterioso (3DS) — port nativo a PC
 
 Port a PC por **recompilación estática** de *Pokémon Super Mystery Dungeon*
-(Nintendo 3DS, versión europea `CTR-P-BPXP`), a partir de un volcado propio.
+(Nintendo 3DS, versión europea `CTR-P-BPXP`, región libre / *region free*), a
+partir de un volcado propio.
 
 Este repositorio no contiene ni contendrá nada del juego: ni el volcado, ni el
 ejecutable, ni el código C que se genera a partir de él. Necesitas tu propia
 copia, volcada y descifrada en tu consola.
 
-## Estado: Versión Free (23-dic-2026)
+## Estado (23-dic-2026)
 
 | Etapa | Estado |
 |---|---|
@@ -62,7 +63,7 @@ Solo hacen falta dos cosas: el instalador y **tu propia copia del juego**
 (volcado descifrado de tu cartucho o de tu descarga, versión europea
 `CTR-P-BPXP`, en `.3ds`, `.cci`, `.cxi` o `.cia`).
 
-1. Descarga [`instalar.cmd`](https://github.com/SoupOfMacaco/PSMD-3DS-Recomp/releases/latest/download/instalar.cmd) (Versión Free)
+1. Descarga [`instalar.cmd`](https://github.com/SoupOfMacaco/PSMD-3DS-Recomp/releases/latest/download/instalar.cmd)
    y ábrelo con doble clic (Windows 10/11 de 64 bits).
 2. Elige la carpeta donde instalar y, en la ventana que se abre, tu volcado.
 3. Espera. Al terminar hay un acceso directo «Mundo Megamisterioso» en el
