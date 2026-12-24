@@ -20,6 +20,13 @@ fn main() {
     if std::env::var_os("ZAKURO_WINDOW_TITLE").is_none() {
         std::env::set_var("ZAKURO_WINDOW_TITLE", "Mundo Megamisterioso");
     }
+    // texto de la pantalla de carga (debajo de los retratos que tools/carga.py saca de tu copia)
+    if std::env::var_os("ZAKURO_SPLASH_TEXT").is_none() {
+        std::env::set_var(
+            "ZAKURO_SPLASH_TEXT",
+            "Port no oficial para PC, hecho por fans\n¿Ves un fallo? Cuéntalo en github.com/SoupOfMacaco/PSMD-3DS-Recomp (Issues)",
+        );
+    }
     // portatiles con dos graficas: la capa "switchable graphics" de AMD le esconde la dedicada a los programas que no
     // conoce y el juego acababa en la integrada (Radeon 740M en vez de la RTX 3050: la mitad de fotogramas y los vertices
     // en la CPU). Sin la capa Vulkan lista las dos y el runtime ya prefiere la dedicada. PSMD_GPU_CAPA=1 la deja puesta
