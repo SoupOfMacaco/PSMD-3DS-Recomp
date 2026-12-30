@@ -15,6 +15,32 @@ extern "C" {
     static recomp_origins: u8;
 }
 
+/// esta el equipo funcionando con bateria (sin cargador)
+#[cfg(windows)]
+fn con_bateria() -> bool {
+    #[repr(C)]
+    struct Energia {
+        corriente: u8,
+        bateria: u8,
+        porcentaje: u8,
+        estado: u8,
+        vida: u32,
+        vida_llena: u32,
+    }
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetSystemPowerStatus(energia: *mut Energia) -> i32;
+    }
+    let mut energia = Energia { corriente: 255, bateria: 0, porcentaje: 0, estado: 0, vida: 0, vida_llena: 0 };
+    // SAFETY: la estructura es SYSTEM_POWER_STATUS y la llamada solo la rellena
+    unsafe { GetSystemPowerStatus(&mut energia) != 0 && energia.corriente == 0 }
+}
+
+#[cfg(not(windows))]
+fn con_bateria() -> bool {
+    false
+}
+
 fn main() {
     // nombre propio de la ventana (el runtime bifurcado lo lee); se puede cambiar desde fuera
     if std::env::var_os("ZAKURO_WINDOW_TITLE").is_none() {
@@ -32,6 +58,12 @@ fn main() {
     // en la CPU). Sin la capa Vulkan lista las dos y el runtime ya prefiere la dedicada. PSMD_GPU_CAPA=1 la deja puesta
     if std::env::var_os("PSMD_GPU_CAPA").is_none() && std::env::var_os("DISABLE_LAYER_AMD_SWITCHABLE_GRAPHICS_1").is_none() {
         std::env::set_var("DISABLE_LAYER_AMD_SWITCHABLE_GRAPHICS_1", "1");
+    }
+    // portatil con bateria: el controlador de NVIDIA deja al juego en 30 imagenes por segundo (ahorro de energia). Se
+    // dibuja igual con la dedicada, pero las imagenes se muestran a traves de la integrada, que no tiene ese limite:
+    // de 30 a unas 55-60 mostradas. Enchufado no cambia nada. PSMD_BATERIA=0 lo deja como antes
+    if con_bateria() && std::env::var_os("ZAKURO_SHOW_GPU").is_none() && std::env::var("PSMD_BATERIA").map_or(true, |v| v != "0") {
+        std::env::set_var("ZAKURO_SHOW_GPU", "integrated");
     }
     // SAFETY: the tables 3dsrecomp wrote beside the code build.rs links in
     let code = unsafe {

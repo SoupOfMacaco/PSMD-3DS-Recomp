@@ -23,14 +23,18 @@ Arreglado: el Pokémon quedaba tapado por las escaleras al pisarlas (la 3DS apli
 
 Problemas conocidos:
 
-- **Con batería va a 30 imágenes por segundo.** En un portátil sin enchufar, el
-  controlador de NVIDIA limita los juegos a 30 imágenes por segundo (ahorro de
-  batería), y en los AMD con dos gráficas el sistema suele elegir la integrada.
-  El juego mantiene su velocidad y el sonido (se salta imágenes en vez de
-  frenarse), pero los 60 fps solo se ven con el cargador puesto, o quitando el
-  límite en la aplicación de NVIDIA («Battery Boost»). Medido el 22-dic-2026:
-  con batería, 60 fotogramas emulados y 30 mostrados por segundo.
-
+- **Con batería rinde algo menos.** En un portátil sin enchufar, el controlador
+  de NVIDIA limita los juegos a 30 imágenes por segundo (ahorro de batería). El
+  programa lo detecta al arrancar y entonces dibuja con la gráfica dedicada pero
+  muestra las imágenes a través de la integrada, que no tiene ese límite.
+  Medido el 28-dic-2026 en una mazmorra a 4×: de 30 imágenes mostradas a entre
+  45 y 60 (la mayoría del tiempo 55–60), con el juego a su velocidad y los
+  fotogramas intermedios activos; la pantalla inferior se refresca 15 veces por
+  segundo en ese modo. Enchufado no cambia nada y da los 60 completos. El modo
+  se decide al abrir el juego: si lo abres enchufado y luego quitas el
+  cargador, se queda en 30 mostradas hasta que lo reabras. `PSMD_BATERIA=0` lo
+  desactiva; `ZAKURO_GPU` y `ZAKURO_SHOW_GPU` eligen a mano la gráfica que
+  dibuja y la que muestra.
 - Aviso `fs: unknown archive 0x567890B4` al arrancar (un archivo del sistema que
   el runtime no implementa). Sin efecto visible por ahora.
 - Un único fotograma de la cinemática inicial accede a 48 páginas sin mapear
