@@ -23,6 +23,13 @@ Arreglado: el Pokémon quedaba tapado por las escaleras al pisarlas (la 3DS apli
 
 Problemas conocidos:
 
+- **Tarjetas de 4 GB:** el paquete de texturas en alta definición usa como mucho
+  unos 1,2 GB de la memoria de vídeo (antes 2 GB) y suelta las imágenes que ya
+  no están en pantalla. Con 2 GB, a 4× de resolución, una sesión larga llenaba
+  los 4 GB y el juego caía a unos 38 fotogramas por segundo en mazmorras
+  cargadas (visto en Monte Revelación, 31-dic-2026). La imagen no cambia.
+  `ZAKURO_PACK_MB` fija el tope a mano.
+
 - **Con batería rinde algo menos.** En un portátil sin enchufar, el controlador
   de NVIDIA limita los juegos a 30 imágenes por segundo (ahorro de batería). El
   programa lo detecta al arrancar y entonces dibuja con la gráfica dedicada pero
